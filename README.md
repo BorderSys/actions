@@ -46,11 +46,12 @@ public, so keep the addresses in the calling repo's variables.
 
 ## dokploy-deploy
 
-Trigger a Dokploy compose deploy and wait for it to finish. It follows the new
-deployment's own record, because the stack-wide status can be left over from an
-earlier deploy. Inputs: `name`, `dokploy-url`, `api-key` and `compose-id`
-(required); `title` (default the commit SHA), `timeout-minutes` (default 30)
-and `poll-seconds` (default 10).
+Deploy a Dokploy compose stack or a single application, and wait for it to
+finish. It follows the new deployment's own record, because the overall status
+can be left over from an earlier deploy. Inputs: `name`, `dokploy-url` and
+`api-key` (required); exactly one of `compose-id` or `application-id`; `title`
+(default the commit SHA), `timeout-minutes` (default 30) and `poll-seconds`
+(default 10).
 
 ## Private-repo note
 

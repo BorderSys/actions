@@ -1,5 +1,5 @@
 name: Dokploy deploy
-description: Trigger a Dokploy compose deploy and wait until it lands.
+description: Deploy a Dokploy compose stack or application and wait until it lands.
 
 inputs:
   name:
@@ -12,8 +12,13 @@ inputs:
     description: Dokploy API key
     required: true
   compose-id:
-    description: Id of the compose service to deploy
-    required: true
+    description: Id of the compose stack to deploy. Set this or application-id
+    required: false
+    default: ""
+  application-id:
+    description: Id of the application to deploy. Set this or compose-id
+    required: false
+    default: ""
   title:
     description: Label shown on the deployment in Dokploy
     required: false
@@ -37,6 +42,7 @@ runs:
         DOKPLOY_URL: ${{ inputs.dokploy-url }}
         API_KEY: ${{ inputs.api-key }}
         COMPOSE_ID: ${{ inputs.compose-id }}
+        APPLICATION_ID: ${{ inputs.application-id }}
         TITLE: ${{ inputs.title }}
         TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
         POLL_SECONDS: ${{ inputs.poll-seconds }}

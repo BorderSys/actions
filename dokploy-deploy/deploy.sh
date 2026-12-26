@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Deploys one compose stack and waits for it. The stack's own status can be left
-# over from an earlier deploy, so this follows the new deployment record.
+# Deploys one compose stack or one application and waits for it. Its own status can
+# be left over from an earlier deploy, so this follows the new deployment record.
 set -euo pipefail
 
 api() {
@@ -9,23 +9,40 @@ api() {
     "$@"
 }
 
-# Prints the stack's newest deployment as "id status".
+# Prints the newest deployment as "id status".
 newest() {
-  api "$DOKPLOY_URL/api/deployment.allByCompose?composeId=$COMPOSE_ID" |
+  api "$DOKPLOY_URL/api/$list?$id_name=$id" |
     jq -r 'max_by(.createdAt) | "\(.deploymentId // "none") \(.status // "none")"'
 }
 
 # An unset GitHub variable or secret arrives here as an empty string.
 : "${DOKPLOY_URL:?is empty. Set dokploy-url}"
 : "${API_KEY:?is empty. Set api-key}"
-: "${COMPOSE_ID:?is empty. Set compose-id}"
+
+if [[ -n "$COMPOSE_ID" && -n "$APPLICATION_ID" ]]; then
+  echo "Set compose-id or application-id, not both" >&2
+  exit 1
+elif [[ -n "$COMPOSE_ID" ]]; then
+  id=$COMPOSE_ID
+  id_name=composeId
+  deploy=compose.deploy
+  list=deployment.allByCompose
+elif [[ -n "$APPLICATION_ID" ]]; then
+  id=$APPLICATION_ID
+  id_name=applicationId
+  deploy=application.deploy
+  list=deployment.all
+else
+  echo "compose-id and application-id are both empty. Set one" >&2
+  exit 1
+fi
 
 row=$(newest)
 previous=${row%% *}
 
-jq -n --arg id "$COMPOSE_ID" --arg title "$TITLE" '{composeId: $id, title: $title}' |
+jq -n --arg name "$id_name" --arg id "$id" --arg title "$TITLE" '{($name): $id, title: $title}' |
   api -o /dev/null -H "Content-Type: application/json" --data-binary @- \
-    "$DOKPLOY_URL/api/compose.deploy"
+    "$DOKPLOY_URL/api/$deploy"
 
 echo "$NAME: requested"
 
